@@ -609,6 +609,7 @@
     const einschaetzung = berechneEinschaetzung(data);
 
     // E-Mail-Benachrichtigung an Christian via EmailJS (falls konfiguriert)
+    let emailStatusHtml = '';
     if (window.emailjs && EMAILJS_PUBLIC_KEY !== "DEIN_PUBLIC_KEY") {
       const templateParams = {
         name: data.name, email: data.email, phone: data.phone, strasse: data.strasse, plz: data.plz,
@@ -620,7 +621,17 @@
         verbrauch: data.verbrauch ? `${data.verbrauch} kWh/Jahr (${(data.verbrauch / data.wohnflaeche).toFixed(0)} kWh/m²·a)` : 'keine Angabe'
       };
       emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
-        .catch(err => console.error('EmailJS Fehler:', err));
+        .then(() => {
+          const el = document.getElementById('emailDebugStatus');
+          if (el) el.innerHTML = '<p style="color:#00ab84; font-size:0.8rem;">✓ Benachrichtigung erfolgreich versendet.</p>';
+        })
+        .catch(err => {
+          console.error('EmailJS Fehler:', err);
+          const el = document.getElementById('emailDebugStatus');
+          if (el) el.innerHTML = `<p style="color:#E07A5F; font-size:0.8rem;">⚠ E-Mail-Versand fehlgeschlagen: ${(err && err.text) ? err.text : JSON.stringify(err)}</p>`;
+        });
+    } else {
+      emailStatusHtml = '<p style="color:#E07A5F; font-size:0.8rem;">⚠ EmailJS nicht konfiguriert.</p>';
     }
 
     // Zusatzkennzahlen berechnen
@@ -732,6 +743,7 @@
           Erstgespräch anfragen
         </a>
         <p class="disclaimer" style="margin-top:1rem;">Ihre Anfrage wurde außerdem automatisch an Ingenieurbüro Kaufmann übermittelt – wir melden uns zeitnah bei Ihnen.</p>
+        <div id="emailDebugStatus">${emailStatusHtml}</div>
       </div>
     `;
   }
