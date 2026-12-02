@@ -191,6 +191,21 @@
   }
   .energy-consumption-value { text-align: left; }
   .energy-consumption-value .stat-value { font-size: 1.8rem; }
+  /* Ergänzungen 12/2026 */
+  .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .grid-3 { display: grid; grid-template-columns: 0.8fr 1fr 1fr; gap: 0.75rem; }
+  .grid-unit { display: grid; grid-template-columns: 1.4fr 1fr; gap: 0.75rem; }
+  @media (max-width: 480px) { .grid-3 { grid-template-columns: 1fr; } }
+  .privacy-row a, footer a { color: var(--ci-blue); }
+  .cta-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin-top: 0.75rem; }
+  .cta-buttons a { text-decoration: none; flex: 1 1 180px; text-align: center; }
+  .btn-outline { display: inline-block; padding: 0.75em 1.5em; border-radius: var(--radius); font: 700 0.95rem var(--font-base); background: transparent; color: var(--ci-blue); border: 1.5px solid var(--ci-blue); }
+  .next-step { text-align: left; }
+  .next-step h3 { color: var(--ci-blue); margin: 0 0 0.5rem; }
+  .next-step ul { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.92rem; }
+  .next-step li { margin-bottom: 0.35rem; }
+  .status-ok { color: var(--ci-teal); font-size: 0.85rem; }
+  .status-err { color: var(--ci-coral); font-size: 0.85rem; }
 </style>
 </head>
 <body style="background:#EEF0F2;">
@@ -202,7 +217,6 @@
 </div>
 
 <div class="wrap">
-
   <div class="progress" id="progress">
     <div class="progress-step active" data-step="0"></div>
     <div class="progress-step" data-step="1"></div>
@@ -211,32 +225,53 @@
     <div class="progress-step" data-step="4"></div>
   </div>
 
-  <form id="checkForm">
-
+  <form id="checkForm" novalidate>
     <!-- Schritt 0: Kontakt -->
     <div class="step active" data-step="0">
       <h2>Ihre Kontaktdaten</h2>
-      <div class="field">
-        <label for="name">Name *</label>
-        <input type="text" id="name" required>
+      <div class="grid-3">
+        <div class="field">
+          <label for="anrede">Anrede *</label>
+          <select id="anrede" required>
+            <option value="">Bitte wählen…</option>
+            <option value="Herr">Herr</option>
+            <option value="Frau">Frau</option>
+            <option value="Eheleute">Eheleute</option>
+            <option value="keine">Keine Angabe</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vorname">Vorname *</label>
+          <input type="text" id="vorname" required autocomplete="given-name">
+        </div>
+        <div class="field">
+          <label for="nachname">Nachname *</label>
+          <input type="text" id="nachname" required autocomplete="family-name">
+        </div>
       </div>
       <div class="grid-2">
         <div class="field">
           <label for="email">E-Mail *</label>
-          <input type="email" id="email" required>
+          <input type="email" id="email" required autocomplete="email">
         </div>
         <div class="field">
           <label for="phone">Telefon</label>
-          <input type="tel" id="phone">
+          <input type="tel" id="phone" autocomplete="tel">
+          <p class="hint">Für einen kurzen Rückruf – so geht es am schnellsten.</p>
         </div>
       </div>
       <div class="field">
-        <label for="strasse">Straße und Hausnummer *</label>
-        <input type="text" id="strasse" required placeholder="z. B. Ringstraße 10A">
+        <label for="strasse">Straße und Hausnummer des Gebäudes *</label>
+        <input type="text" id="strasse" required placeholder="z. B. Ringstraße 10A" autocomplete="street-address">
       </div>
       <div class="field">
         <label for="plz">PLZ / Ort *</label>
         <input type="text" id="plz" required placeholder="z. B. 97903 Collenberg">
+      </div>
+      <!-- Honeypot gegen Spam-Bots: für Menschen unsichtbar -->
+      <div class="hp-field" aria-hidden="true">
+        <label for="website">Website</label>
+        <input type="text" id="website" tabindex="-1" autocomplete="off">
       </div>
     </div>
 
@@ -249,27 +284,25 @@
           <option value="">Bitte wählen…</option>
           <option value="EFH">Einfamilienhaus</option>
           <option value="ZFH">Zweifamilienhaus</option>
-          <option value="RH">Reihenhaus</option>
+          <option value="RH">Reihenhaus / Doppelhaushälfte</option>
           <option value="MFH">Mehrfamilienhaus</option>
         </select>
       </div>
       <div class="field">
         <label for="wohneinheiten">Anzahl Wohneinheiten *</label>
-        <input type="number" id="wohneinheiten" required min="1" placeholder="z. B. 1">
+        <input type="number" id="wohneinheiten" required min="1" max="500" placeholder="z. B. 1">
       </div>
       <div class="grid-2">
         <div class="field">
           <label for="baujahr">Baujahr *</label>
-          <input type="number" id="baujahr" required min="1900" max="2026" placeholder="z. B. 1985">
+          <input type="number" id="baujahr" required min="1700" placeholder="z. B. 1985">
+          <p class="hint">Ungefähr reicht, z. B. 1900 bei Altbauten.</p>
         </div>
         <div class="field">
-          <label for="wohnflaeche">Gebäudenutzfläche (m²) *</label>
-          <input type="number" id="wohnflaeche" required min="20" placeholder="z. B. 140">
+          <label for="wohnflaeche">Wohnfläche (m²) *</label>
+          <input type="number" id="wohnflaeche" required min="20" max="20000" placeholder="z. B. 140">
+          <p class="hint">Summe aller Wohnungen.</p>
         </div>
-      </div>
-      <div class="field">
-        <label for="personen">Personen im Haushalt</label>
-        <input type="number" id="personen" min="1" placeholder="z. B. 4">
       </div>
     </div>
 
@@ -277,7 +310,7 @@
     <div class="step" data-step="2">
       <h2>Gebäudehülle</h2>
       <div class="field">
-        <label>Wurde bereits gedämmt? (Mehrfachauswahl möglich)</label>
+        <label>Was wurde bereits nachträglich gedämmt? (Mehrfachauswahl möglich)</label>
         <div class="checkbox-group">
           <label class="checkbox-row"><input type="checkbox" name="daemmung" value="dach"> Dach / oberste Geschossdecke</label>
           <label class="checkbox-row"><input type="checkbox" name="daemmung" value="fassade"> Außenfassade</label>
@@ -298,7 +331,7 @@
       </div>
     </div>
 
-    <!-- Schritt 3: Anlagentechnik -->
+    <!-- Schritt 3: Heizung -->
     <div class="step" data-step="3">
       <h2>Heizung</h2>
       <div class="field">
@@ -307,6 +340,7 @@
           <option value="">Bitte wählen…</option>
           <option value="oel">Ölheizung</option>
           <option value="gas">Gasheizung</option>
+          <option value="fluessiggas">Flüssiggasheizung</option>
           <option value="nachtspeicher">Nachtspeicherheizung</option>
           <option value="waermepumpe">Wärmepumpe</option>
           <option value="pellet">Pellet- / Holzheizung</option>
@@ -316,12 +350,22 @@
       </div>
       <div class="field">
         <label for="heizungsalter">Baujahr der Heizung (ca.)</label>
-        <input type="number" id="heizungsalter" min="1960" max="2026" placeholder="z. B. 2005">
+        <input type="number" id="heizungsalter" min="1950" placeholder="z. B. 2005">
+        <p class="hint">Steht meist auf dem Typenschild oder im Protokoll des Schornsteinfegers.</p>
       </div>
       <div class="field">
-        <label for="verbrauch">Bisheriger jährlicher Energieverbrauch (kWh)</label>
-        <input type="number" id="verbrauch" min="0" placeholder="z. B. 18000">
-        <p class="hint">Laut letzter Heizkostenabrechnung. Ölheizung: Liter × 10 · Flüssiggas: Liter × 6,5 · Falls unbekannt, einfach leer lassen.</p>
+        <label for="verbrauch">Bisheriger jährlicher Verbrauch</label>
+        <div class="grid-unit">
+          <input type="number" id="verbrauch" min="0" step="any" placeholder="z. B. 2000">
+          <select id="verbrauchEinheit" aria-label="Einheit">
+            <option value="kwh">kWh</option>
+            <option value="l_oel">Liter Heizöl</option>
+            <option value="m3_gas">m³ Erdgas</option>
+            <option value="l_fluessiggas">Liter Flüssiggas</option>
+            <option value="kg_pellet">kg Pellets</option>
+          </select>
+        </div>
+        <p class="hint">Laut letzter Abrechnung bzw. Tankfüllung pro Jahr. Bei Wärmepumpe und Nachtspeicher den Stromverbrauch der Heizung in kWh. Falls unbekannt, einfach leer lassen.</p>
       </div>
     </div>
 
@@ -347,11 +391,14 @@
           <option value="offen">Noch unklar</option>
         </select>
       </div>
-
+      <div class="field">
+        <label for="nachricht">Ihre Nachricht (optional)</label>
+        <textarea id="nachricht" rows="3" style="width:100%; padding:0.65rem 0.75rem; border:1.5px solid var(--line); border-radius:var(--radius); font:400 1rem var(--font-base);" placeholder="z. B. Fragen, Besonderheiten, Wunschtermin"></textarea>
+      </div>
       <div class="privacy-row">
         <input type="checkbox" id="privacy" required>
         <label for="privacy" style="font-weight:400; color:var(--ink-mid); margin:0;">
-          Ich bin einverstanden, dass meine Angaben zur Erstellung der Ersteinschätzung und zur Kontaktaufnahme durch Ingenieurbüro Kaufmann verarbeitet werden. *
+          Ich bin einverstanden, dass meine Angaben zur Erstellung der Ersteinschätzung und zur Kontaktaufnahme durch Ingenieurbüro Kaufmann verarbeitet werden. Die Übermittlung erfolgt über den E-Mail-Dienst EmailJS. Weitere Informationen in der <a href="https://www.ing-kaufmann.de/impressum" target="_blank" rel="noopener">Datenschutzerklärung</a>. *
         </label>
       </div>
     </div>
@@ -367,38 +414,67 @@
 
   <footer>
     Ingenieurbüro Kaufmann · Christian Kaufmann · Ringstraße 10A · 97903 Collenberg<br>
-    info@ing-kaufmann.de · 0162 / 72 22 043
+    info@ing-kaufmann.de · 0162 / 72 22 043<br>
+    <a href="https://www.ing-kaufmann.de/impressum" target="_blank" rel="noopener">Impressum &amp; Datenschutz</a> ·
+    <a href="https://www.ing-kaufmann.de/" target="_blank" rel="noopener">www.ing-kaufmann.de</a>
   </footer>
-
 </div>
 
-<!-- EmailJS SDK – siehe Setup-Hinweis im Code-Kommentar unten -->
+<!-- EmailJS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
   /* ============================================================
-     SETUP-HINWEIS für Christian:
-     1. Kostenloses Konto auf https://www.emailjs.com anlegen
-     2. Email-Service verbinden (z. B. dein M365-Postfach info@ing-kaufmann.de)
-     3. Ein Email-Template anlegen mit den Variablen, die unten im
-        templateParams-Objekt verwendet werden (name, email, phone, plz,
-        gebaeudetyp, baujahr, wohnflaeche, personen, daemmung, fenster,
-        heizungsart, heizungsalter, vorhaben, zeithorizont, einschaetzung)
-     4. Public Key, Service-ID und Template-ID unten eintragen
-     Ohne diese drei Werte funktioniert das Formular optisch/rechnerisch,
-     aber es wird KEINE E-Mail an dich verschickt.
+     EmailJS – Template-Variablen (Stand 12/2026)
+     Bisherige Variablen bleiben erhalten. Neu:
+       anrede, vorname, nachname, anrede_brief, reply_to, betreff, ort,
+       daemmung_text, fenster_text, heizungsart_text, vorhaben_text,
+       zeithorizont_text, verbrauch_eingabe, nachricht, kesselhinweis
+     Im EmailJS-Template einstellen:
+       Reply To = {{reply_to}}   ·   Subject = {{betreff}}
+     Unter Account › Security „Allowed origins“ nur
+       https://erstcheck.ing-kaufmann.de  (und ggf. ing-kaufmann.github.io) zulassen.
      ============================================================ */
   const EMAILJS_PUBLIC_KEY  = "UtQWPc7dFE9gs46Dt";
   const EMAILJS_SERVICE_ID  = "service_3izkedd";
   const EMAILJS_TEMPLATE_ID = "template_x89tp2w";
+  const EMAILJS_OK = !!(window.emailjs && EMAILJS_PUBLIC_KEY && EMAILJS_PUBLIC_KEY !== "DEIN_PUBLIC_KEY");
+  if (EMAILJS_OK) emailjs.init(EMAILJS_PUBLIC_KEY);
 
-  if (window.emailjs && EMAILJS_PUBLIC_KEY !== "DEIN_PUBLIC_KEY") {
-    emailjs.init(EMAILJS_PUBLIC_KEY);
-  }
+  const JAHR = new Date().getFullYear();
+  const TEL = "+491627222043";
+  const TEL_TEXT = "0162 / 72 22 043";
+  const LINK_ABFRAGEBOGEN = "https://heizungstausch.ing-kaufmann.de/";
 
+  document.getElementById('baujahr').max = JAHR;
+  document.getElementById('heizungsalter').max = JAHR;
+
+  // ---------- Klartexte ----------
+  const TXT = {
+    gebaeudetyp: { EFH: 'Einfamilienhaus', ZFH: 'Zweifamilienhaus', RH: 'Reihenhaus / Doppelhaushälfte', MFH: 'Mehrfamilienhaus' },
+    daemmung: { dach: 'Dach / oberste Geschossdecke', fassade: 'Außenfassade', keller: 'Kellerdecke / Bodenplatte', keine: 'noch keine Dämmmaßnahme' },
+    fenster: { einfach: 'Einfachverglasung', doppelt_alt: 'Doppelverglasung (vor ca. 1995)', isolier: 'Isolierverglasung (ca. 1995–2010)', dreifach: '3-fach-Verglasung (ab ca. 2010)', unbekannt: 'unbekannt', '': 'keine Angabe' },
+    heizungsart: { oel: 'Ölheizung', gas: 'Gasheizung', fluessiggas: 'Flüssiggasheizung', nachtspeicher: 'Nachtspeicherheizung', waermepumpe: 'Wärmepumpe', pellet: 'Pellet-/Holzheizung', fernwaerme: 'Fernwärme', unbekannt: 'unbekannt' },
+    vorhaben: { heizung: 'Heizungstausch', huelle: 'Dämmung / Fenster', komplett: 'Komplettsanierung', offen: 'noch offen / Beratungsbedarf', '': 'keine Angabe' },
+    zeithorizont: { sofort: 'so bald wie möglich', '6monate': 'innerhalb 6 Monate', '1jahr': 'innerhalb 1 Jahr', offen: 'noch unklar', '': 'keine Angabe' },
+    einheit: { kwh: 'kWh', l_oel: 'Liter Heizöl', m3_gas: 'm³ Erdgas', l_fluessiggas: 'Liter Flüssiggas', kg_pellet: 'kg Pellets' }
+  };
+  // Umrechnung in kWh Endenergie (Heizwert, gerundete Richtwerte)
+  const KWH_JE_EINHEIT = { kwh: 1, l_oel: 10, m3_gas: 10, l_fluessiggas: 6.5, kg_pellet: 4.8 };
+
+  // Strombasierte Systeme: Verbrauch/Endenergie ist Strom
+  const IST_STROM = { waermepumpe: true, nachtspeicher: true };
+  const JAZ_WP = 3.0; // Jahresarbeitszahl Wärmepumpe im Bestand (Richtwert)
+
+  // CO2-Faktoren kg/kWh Endenergie (Richtwerte, angelehnt an GEG Anlage 9)
+  const CO2_FAKTOR = { oel: 0.31, gas: 0.24, fluessiggas: 0.27, nachtspeicher: 0.56, waermepumpe: 0.56, pellet: 0.02, fernwaerme: 0.18, unbekannt: 0.26 };
+  // Energiepreise €/kWh Endenergie (Richtwerte, kein Angebot)
+  const PREIS_FAKTOR = { oel: 0.11, gas: 0.11, fluessiggas: 0.13, nachtspeicher: 0.30, waermepumpe: 0.28, pellet: 0.08, fernwaerme: 0.14, unbekannt: 0.13 };
+
+  // ---------- Navigation ----------
   const steps = Array.from(document.querySelectorAll('.step'));
   const progressSteps = Array.from(document.querySelectorAll('.progress-step'));
   let current = 0;
-
+  let abgeschickt = false;
   const btnNext = document.getElementById('btnNext');
   const btnBack = document.getElementById('btnBack');
   const form = document.getElementById('checkForm');
@@ -409,260 +485,327 @@
     progressSteps.forEach((p, idx) => p.classList.toggle('active', idx <= i));
     btnBack.style.visibility = i === 0 ? 'hidden' : 'visible';
     btnNext.textContent = i === steps.length - 1 ? 'Ersteinschätzung anzeigen' : 'Weiter';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function validateStep(i) {
-    const stepEl = steps[i];
-    const requiredFields = stepEl.querySelectorAll('[required]');
-    for (const f of requiredFields) {
-      if (f.type === 'checkbox' && !f.checked) { f.reportValidity(); return false; }
-      if (f.type !== 'checkbox' && !f.value) { f.reportValidity(); return false; }
+    const fields = steps[i].querySelectorAll('input, select, textarea');
+    for (const f of fields) {
+      if (f.closest('.hp-field')) continue;
+      if (f.type === 'checkbox' && f.required && !f.checked) { f.reportValidity(); return false; }
+      if (!f.checkValidity()) { f.reportValidity(); return false; }
     }
     return true;
   }
 
   btnNext.addEventListener('click', () => {
     if (!validateStep(current)) return;
-    if (current < steps.length - 1) {
-      current++;
-      showStep(current);
-    } else {
-      submitForm();
-    }
+    if (current < steps.length - 1) { current++; showStep(current); }
+    else submitForm();
+  });
+  btnBack.addEventListener('click', () => { if (current > 0) { current--; showStep(current); } });
+  // Enter-Taste: nicht absenden, sondern „Weiter“
+  form.addEventListener('submit', e => { e.preventDefault(); btnNext.click(); });
+
+  // „Noch keine Dämmmaßnahme“ schließt die anderen Häkchen aus
+  document.querySelectorAll('input[name=daemmung]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      if (!cb.checked) return;
+      document.querySelectorAll('input[name=daemmung]').forEach(o => {
+        if (o !== cb && (cb.value === 'keine' || o.value === 'keine')) o.checked = false;
+      });
+    });
   });
 
-  btnBack.addEventListener('click', () => {
-    if (current > 0) { current--; showStep(current); }
+  // Passende Einheit zur Heizungsart vorschlagen
+  document.getElementById('heizungsart').addEventListener('change', e => {
+    const map = { oel: 'l_oel', gas: 'm3_gas', fluessiggas: 'l_fluessiggas', pellet: 'kg_pellet' };
+    document.getElementById('verbrauchEinheit').value = map[e.target.value] || 'kwh';
   });
 
   showStep(current);
 
+  // ---------- Fachlogik ----------
+  // Typische Verbrauchskennwerte (kWh/m²a, bezogen auf AN) für unsanierte Bestandsgebäude
+  // mit Öl-/Gaskessel – grobe Orientierungswerte, keine Bedarfswerte nach GEG/GModG.
+  function getBenchmark(baujahr) {
+    if (baujahr < 1978)  return { label: 'vor 1978',  min: 150, max: 250 };
+    if (baujahr < 1995)  return { label: '1978–1994', min: 130, max: 190 };
+    if (baujahr < 2010)  return { label: '1995–2009', min: 90,  max: 140 };
+    if (baujahr < 2016)  return { label: '2010–2015', min: 70,  max: 110 };
+    return                       { label: 'ab 2016',   min: 40,  max: 80  };
+  }
+
+  // Wirkung bereits umgesetzter Maßnahmen auf den Wärmebedarf (grobe Abschläge)
+  function sanierungsFaktor(data) {
+    if (data.baujahr >= 1995) return 1; // Benchmark bildet jüngere Gebäude bereits ab
+    let f = 1;
+    if (data.daemmung.includes('dach'))    f -= 0.12;
+    if (data.daemmung.includes('fassade')) f -= 0.20;
+    if (data.daemmung.includes('keller'))  f -= 0.06;
+    if (data.fenster === 'isolier')        f -= 0.06;
+    if (data.fenster === 'dreifach')       f -= 0.10;
+    return Math.max(f, 0.5);
+  }
+
   function berechneEinschaetzung(data) {
     let score = 0;
-
-    // Baujahr
     if (data.baujahr < 1978) score += 3;
     else if (data.baujahr < 1995) score += 2;
     else if (data.baujahr < 2010) score += 1;
 
-    // Heizung
-    const alterHeizung = data.heizungsalter ? (2026 - data.heizungsalter) : null;
+    const alter = data.heizungsalter ? (JAHR - data.heizungsalter) : null;
     if (['oel', 'nachtspeicher'].includes(data.heizungsart)) score += 3;
-    else if (data.heizungsart === 'gas' && (alterHeizung === null || alterHeizung > 15)) score += 2;
-    else if (data.heizungsart === 'gas') score += 1;
+    else if (['gas', 'fluessiggas'].includes(data.heizungsart) && (alter === null || alter > 15)) score += 2;
+    else if (['gas', 'fluessiggas'].includes(data.heizungsart)) score += 1;
     else if (data.heizungsart === 'unbekannt') score += 1;
 
-    // Dämmung
     if (data.daemmung.includes('keine') || data.daemmung.length === 0) score += 2;
     else if (data.daemmung.length === 1) score += 1;
 
-    // Fenster
     if (data.fenster === 'einfach') score += 3;
     else if (data.fenster === 'doppelt_alt') score += 2;
-    else if (data.fenster === 'isolier') score += 1;
-    else if (data.fenster === 'unbekannt') score += 1;
+    else if (['isolier', 'unbekannt'].includes(data.fenster)) score += 1;
 
-    let stufe, label, farbe;
-    if (score >= 7) { stufe = 'hoch'; label = 'Hoher Sanierungsbedarf'; }
-    else if (score >= 4) { stufe = 'mittel'; label = 'Mittlerer Sanierungsbedarf'; }
-    else { stufe = 'niedrig'; label = 'Geringer Sanierungsbedarf'; }
+    let stufe, label;
+    if (score >= 7)      { stufe = 'hoch';    label = 'Hoher Sanierungsbedarf'; }
+    else if (score >= 4) { stufe = 'mittel';  label = 'Mittlerer Sanierungsbedarf'; }
+    else                 { stufe = 'niedrig'; label = 'Geringer Sanierungsbedarf'; }
 
     const hinweise = [];
     if (data.baujahr < 1995) hinweise.push('Gebäude aus dieser Baujahresklasse haben häufig energetischen Nachholbedarf bei Hülle und Anlagentechnik.');
-    if (['oel', 'nachtspeicher'].includes(data.heizungsart)) hinweise.push('Ihre Heizungsart zählt zu den Systemen mit vergleichsweise hohem Modernisierungspotenzial.');
-    if (data.daemmung.includes('keine')) hinweise.push('Es wurde noch keine Dämmmaßnahme umgesetzt – hier liegt oft ein wesentlicher Hebel für Energieeinsparung.');
+    if (['oel', 'nachtspeicher'].includes(data.heizungsart)) hinweise.push('Ihre Heizungsart zählt zu den Systemen mit vergleichsweise hohem Modernisierungspotenzial. Für den Austausch gibt es attraktive Förderung.');
+    if (data.daemmung.includes('keine') || data.daemmung.length === 0) hinweise.push('Es wurde noch keine Dämmmaßnahme umgesetzt – hier liegt oft ein wesentlicher Hebel für Energieeinsparung.');
     if (['einfach', 'doppelt_alt'].includes(data.fenster)) hinweise.push('Die Fenster entsprechen voraussichtlich nicht mehr dem aktuellen energetischen Standard.');
+    const kessel = kesselHinweis(data);
+    if (kessel) hinweise.push(kessel);
     if (hinweise.length === 0) hinweise.push('Ihr Gebäude ist energetisch bereits solide aufgestellt.');
-
     return { stufe, label, hinweise, score };
   }
 
-  // Typische Verbrauchskennwerte (kWh/m²a) je Baujahresklasse – grobe Orientierungswerte
-  // für unsanierte/teilsanierte Bestandsgebäude, keine normierten Bedarfswerte nach GEG.
-  function getBenchmark(baujahr) {
-    if (baujahr < 1978)  return { label: 'vor 1978',    min: 150, max: 250 };
-    if (baujahr < 1995)  return { label: '1978–1994',   min: 130, max: 190 };
-    if (baujahr < 2010)  return { label: '1995–2009',   min: 90,  max: 140 };
-    if (baujahr < 2016)  return { label: '2010–2015',   min: 70,  max: 110 };
-    return                       { label: 'ab 2016',     min: 40,  max: 80  };
+  function kesselHinweis(data) {
+    if (!data.heizungsalter || !['oel', 'gas', 'fluessiggas'].includes(data.heizungsart)) return '';
+    const alter = JAHR - data.heizungsalter;
+    if (alter < 30) return '';
+    return `Ihr Heizkessel ist rund ${alter} Jahre alt. Öl- und Gaskessel über 30 Jahre unterliegen grundsätzlich einer Austauschpflicht – es gibt jedoch Ausnahmen (z. B. Brennwert- und Niedertemperaturkessel, langjährig selbst nutzende Eigentümer). Das klären wir gerne im Gespräch.`;
   }
-
-  function baueVerbrauchsvergleich(data) {
-    if (!data.verbrauch || !data.wohnflaeche) return '';
-
-    const specific = data.verbrauch / data.wohnflaeche;
-    const bm = getBenchmark(data.baujahr);
-
-    let einordnung, klasse;
-    if (specific > bm.max * 1.15) {
-      einordnung = 'Deutlich über dem typischen Bereich vergleichbarer Gebäude';
-      klasse = 'hoch';
-    } else if (specific > bm.max) {
-      einordnung = 'Leicht über dem typischen Bereich vergleichbarer Gebäude';
-      klasse = 'mittel';
-    } else if (specific >= bm.min) {
-      einordnung = 'Im typischen Bereich vergleichbarer Gebäude';
-      klasse = 'mittel';
-    } else {
-      einordnung = 'Unterdurchschnittlich – bereits ein guter Wert';
-      klasse = 'niedrig';
-    }
-
-    // Balken-Skalierung
-    const scaleMax = Math.max(300, Math.round(specific * 1.15), Math.round(bm.max * 1.3));
-    const rangeLeft = (bm.min / scaleMax) * 100;
-    const rangeWidth = ((bm.max - bm.min) / scaleMax) * 100;
-    const markerLeft = Math.min((specific / scaleMax) * 100, 100);
-
-    return `
-      <div class="card">
-        <h3 style="margin-top:0;">Energieverbrauch im Vergleich</h3>
-        <div class="verbrauch-zahlen">
-          <span class="ist">${specific.toFixed(0)} <span class="einheit">kWh/m²·a</span></span>
-          <span class="hint" style="margin:0;">typisch für Baujahresklasse ${bm.label}: ${bm.min}–${bm.max} kWh/m²·a</span>
-        </div>
-        <div class="bar-track">
-          <div class="bar-range" style="left:${rangeLeft}%; width:${rangeWidth}%;"></div>
-          <div class="bar-marker" style="left:calc(${markerLeft}% - 2px);"></div>
-        </div>
-        <div class="bar-labels"><span>0</span><span>${scaleMax} kWh/m²·a</span></div>
-        <div class="verbrauch-einordnung ${klasse}">${einordnung}</div>
-        <p class="disclaimer">Grobe Orientierungswerte auf Basis der Baujahresklasse, kein rechnerischer Bedarfsnachweis nach GEG. Der tatsächliche Verbrauch hängt stark vom individuellen Nutzerverhalten ab.</p>
-      </div>
-    `;
-  }
-
-  // Energieeffizienzklassen (analog Energieausweis-Skala)
-  const ENERGIEKLASSEN = [
-    { klasse: 'A+', max: 30,  farbe: '#2E7D32' },
-    { klasse: 'A',  max: 50,  farbe: '#4C9A2A' },
-    { klasse: 'B',  max: 75,  farbe: '#8BC34A' },
-    { klasse: 'C',  max: 100, farbe: '#CDDC39' },
-    { klasse: 'D',  max: 130, farbe: '#F5E03C' },
-    { klasse: 'E',  max: 160, farbe: '#F5B942' },
-    { klasse: 'F',  max: 200, farbe: '#F08C3A' },
-    { klasse: 'G',  max: 250, farbe: '#E05C3A' },
-    { klasse: 'H',  max: Infinity, farbe: '#C62828' }
-  ];
 
   function ermittleEnergieklasse(specific) {
-    for (const k of ENERGIEKLASSEN) {
-      if (specific <= k.max) return k.klasse;
-    }
+    const K = [['A+', 30], ['A', 50], ['B', 75], ['C', 100], ['D', 130], ['E', 160], ['F', 200], ['G', 250]];
+    for (const [k, max] of K) if (specific <= max) return k;
     return 'H';
   }
+  const ENERGIEKLASSEN = [
+    { klasse: 'A+', farbe: '#2E7D32' }, { klasse: 'A', farbe: '#4C9A2A' }, { klasse: 'B', farbe: '#8BC34A' },
+    { klasse: 'C', farbe: '#CDDC39' }, { klasse: 'D', farbe: '#F5E03C' }, { klasse: 'E', farbe: '#F5B942' },
+    { klasse: 'F', farbe: '#F08C3A' }, { klasse: 'G', farbe: '#E05C3A' }, { klasse: 'H', farbe: '#C62828' }
+  ];
 
-  // grobe CO2-Faktoren nach Energieträger (kg CO2 / kWh Endenergie) – vereinfachte Richtwerte
-  const CO2_FAKTOR = {
-    oel: 0.28, gas: 0.20, nachtspeicher: 0.40, fernwaerme: 0.20,
-    pellet: 0.03, waermepumpe: 0.10, unbekannt: 0.22
-  };
-  // grobe Energiepreise (ct/kWh Endenergie) – Richtwerte für die Einschätzung, kein Angebot
-  const PREIS_FAKTOR = {
-    oel: 0.11, gas: 0.11, nachtspeicher: 0.28, fernwaerme: 0.13,
-    pellet: 0.09, waermepumpe: 0.28, unbekannt: 0.13
-  };
+  function berechneKennzahlen(data) {
+    const AN = data.wohnflaeche * 1.2;                 // Gebäudenutzfläche aus Wohnfläche (Richtwert)
+    const bm = getBenchmark(data.baujahr);
+    const art = data.heizungsart || 'unbekannt';
+    const strom = !!IST_STROM[art];
 
-  function buildEnergyScaleHtml(specificDisplay, klasseAktuell) {
+    // Wärmebedarf (kWh/a) und Endenergie (kWh/a) Ist-Zustand
+    let waerme, endenergie, geschaetzt;
+    if (data.verbrauchKwh) {
+      endenergie = data.verbrauchKwh;
+      waerme = art === 'waermepumpe' ? endenergie * JAZ_WP : endenergie;
+      geschaetzt = false;
+    } else {
+      waerme = ((bm.min + bm.max) / 2) * sanierungsFaktor(data) * AN;
+      endenergie = art === 'waermepumpe' ? waerme / JAZ_WP : waerme;
+      geschaetzt = true;
+    }
+    const preis = PREIS_FAKTOR[art] ?? PREIS_FAKTOR.unbekannt;
+    const co2f  = CO2_FAKTOR[art]   ?? CO2_FAKTOR.unbekannt;
+    const kosten = endenergie * preis;
+    const co2    = endenergie * co2f;
+    const specific = endenergie / AN;
+
+    // Szenario je Vorhaben: Hülle auf ca. 90 kWh/m²a Wärme, Heizung auf Wärmepumpe
+    const v = data.vorhaben || 'offen';
+    const mitHuelle  = v !== 'heizung';
+    const mitHeizung = v !== 'huelle' && art !== 'waermepumpe';
+    let waermeZiel = mitHuelle ? Math.min(waerme, 90 * AN) : waerme;
+    let zielArt = mitHeizung ? 'waermepumpe' : art;
+    if (art === 'waermepumpe') zielArt = 'waermepumpe';
+    const endZiel = zielArt === 'waermepumpe' ? waermeZiel / JAZ_WP : waermeZiel;
+    const kostenZiel = endZiel * (PREIS_FAKTOR[zielArt] ?? PREIS_FAKTOR.unbekannt);
+    const co2Ziel    = endZiel * (CO2_FAKTOR[zielArt] ?? CO2_FAKTOR.unbekannt);
+
+    const teile = [];
+    if (mitHuelle) teile.push('Dämmung/Fenster');
+    if (mitHeizung) teile.push('Wärmepumpe');
+    const szenario = teile.length ? teile.join(' + ') : 'Optimierung';
+
+    return {
+      AN, bm, strom, geschaetzt, waerme, endenergie, specific,
+      klasse: ermittleEnergieklasse(specific),
+      kosten: Math.round(kosten), co2: Math.round(co2),
+      ersparnis: Math.max(0, Math.round(kosten - kostenZiel)),
+      co2Ersparnis: Math.max(0, Math.round(co2 - co2Ziel)),
+      szenario
+    };
+  }
+
+  function naechsterSchritt(data) {
+    const tel = `<a class="btn btn-primary" href="tel:${TEL}">Jetzt anrufen: ${TEL_TEXT}</a>`;
+    const wa  = `<a class="btn-outline" href="https://wa.me/${TEL.replace('+', '')}" target="_blank" rel="noopener">WhatsApp</a>`;
+    let titel, punkte, extra = '';
+    switch (data.vorhaben) {
+      case 'heizung':
+        titel = 'Ihr nächster Schritt: Heizungstausch mit Förderung';
+        punkte = [
+          'Für den Umstieg auf eine Wärmepumpe gibt es einen Zuschuss der KfW – der Antrag muss vor der Beauftragung gestellt werden.',
+          'Über unseren Abfragebogen erfassen Sie die wichtigsten Daten zu Gebäude und Heizung in wenigen Minuten.',
+          'Wir prüfen die Angebote der Heizungsbauer auf Förderfähigkeit und übernehmen die Bestätigung zum Antrag.'
+        ];
+        extra = `<a class="btn-outline" href="${LINK_ABFRAGEBOGEN}" target="_blank" rel="noopener">Zum Abfragebogen Heizungstausch</a>`;
+        break;
+      case 'huelle':
+        titel = 'Ihr nächster Schritt: Dämmung / Fenster mit Förderung';
+        punkte = [
+          'Dämmung und Fenstertausch werden über die BEG-Einzelmaßnahmen gefördert – der Antrag muss vor der Beauftragung gestellt werden.',
+          'Wir erstellen die technischen Nachweise und prüfen die Angebote der Handwerker.',
+          'Mit einem individuellen Sanierungsfahrplan (iSFP) steigen Förderung und förderfähige Kosten.'
+        ];
+        break;
+      case 'komplett':
+        titel = 'Ihr nächster Schritt: individueller Sanierungsfahrplan (iSFP)';
+        punkte = [
+          'Der iSFP legt fest, welche Maßnahmen in welcher Reihenfolge sinnvoll sind – damit z. B. die neue Heizung zur gedämmten Hülle passt.',
+          'Die Erstellung wird staatlich bezuschusst; bei Umsetzung nach iSFP gibt es mehr Förderung für die Einzelmaßnahmen.',
+          'Wichtig: Förderanträge immer vor der Beauftragung stellen.'
+        ];
+        break;
+      default:
+        titel = 'Ihr nächster Schritt: unverbindliches Erstgespräch';
+        punkte = [
+          'Im Gespräch klären wir, welche Maßnahmen für Ihr Gebäude sinnvoll sind und welche Förderung in Frage kommt.',
+          'Für eine Gesamtbetrachtung empfiehlt sich oft ein individueller Sanierungsfahrplan (iSFP).'
+        ];
+    }
+    return `
+      <div class="cta-box">
+        <div class="next-step">
+          <h3>${titel}</h3>
+          <ul>${punkte.map(p => `<li>${p}</li>`).join('')}</ul>
+        </div>
+        <div class="cta-buttons">${tel}${wa}${extra}</div>
+        <p style="margin-top:1rem;">Ihre Anfrage wird an Ingenieurbüro Kaufmann übermittelt – wir melden uns zeitnah für ein unverbindliches Erstgespräch.</p>
+        <div id="emailStatus"></div>
+      </div>`;
+  }
+
+  function buildEnergyScaleHtml(specificDisplay, klasseAktuell, strom) {
     return `
       <div class="energy-scale-card">
-        <div class="energy-scale-title">Energieeffizienzklasse</div>
+        <div class="energy-scale-title">Grobe Einordnung Energieeffizienz</div>
         <div class="energy-scale">
-          ${ENERGIEKLASSEN.map(k => `
+          ${ENERGIEKLASSEN.map((k, i) => `
             <div class="energy-scale-row">
-              <div class="energy-scale-bar" style="width:${100 - (ENERGIEKLASSEN.indexOf(k) * 7)}%; background:${k.farbe};">${k.klasse}</div>
-              ${k.klasse === klasseAktuell ? `<div class="energy-scale-marker" style="left:${100 - (ENERGIEKLASSEN.indexOf(k) * 7) + 2}%;">${klasseAktuell}</div>` : ''}
-            </div>
-          `).join('')}
+              <div class="energy-scale-bar" style="width:${100 - i * 7}%; background:${k.farbe};">${k.klasse}</div>
+              ${k.klasse === klasseAktuell ? `<div class="energy-scale-marker" style="left:${100 - i * 7 + 2}%;">${klasseAktuell}</div>` : ''}
+            </div>`).join('')}
         </div>
         <div class="energy-consumption-value">
-          <div class="stat-label" style="margin-bottom:0.15rem;">Geschätzter Energieverbrauch</div>
+          <div class="stat-label" style="margin-bottom:0.15rem;">${strom ? 'Geschätzter Stromverbrauch der Heizung' : 'Geschätzter Energieverbrauch'}</div>
           <div class="stat-value">${specificDisplay}</div>
           <div class="stat-unit">kWh/(m²·a)</div>
         </div>
-      </div>
-    `;
+        <p class="disclaimer">Angelehnt an die Skala des Energieausweises – ersetzt keinen Energieausweis.</p>
+      </div>`;
+  }
+
+  const fmt = n => Math.round(n).toLocaleString('de-DE');
+
+  function sendeAnfrage(data, e, k) {
+    const statusEl = () => document.getElementById('emailStatus');
+    const name = [data.vorname, data.nachname].filter(Boolean).join(' ');
+    const anredeBrief = data.anrede === 'Herr' ? `Sehr geehrter Herr ${data.nachname}`
+      : data.anrede === 'Frau' ? `Sehr geehrte Frau ${data.nachname}`
+      : data.anrede === 'Eheleute' ? `Sehr geehrte Frau ${data.nachname}, sehr geehrter Herr ${data.nachname}`
+      : 'Sehr geehrte Damen und Herren';
+    const ort = (data.plz || '').replace(/^\s*\d{5}\s*/, '');
+    const fallbackMail = `mailto:info@ing-kaufmann.de?subject=${encodeURIComponent('Anfrage Gebäude-Erstcheck – ' + name)}`;
+
+    if (!EMAILJS_OK) {
+      statusEl().innerHTML = `<p class="status-err">Die automatische Übermittlung ist gerade nicht verfügbar. Bitte rufen Sie uns an oder schreiben Sie an <a href="${fallbackMail}">info@ing-kaufmann.de</a>.</p>`;
+      return;
+    }
+    const params = {
+      // bisherige Variablen
+      name: (data.anrede && data.anrede !== 'keine' ? data.anrede + ' ' : '') + name,
+      email: data.email, phone: data.phone || '–', strasse: data.strasse, plz: data.plz,
+      gebaeudetyp: TXT.gebaeudetyp[data.gebaeudetyp] || data.gebaeudetyp,
+      wohneinheiten: data.wohneinheiten, baujahr: data.baujahr,
+      wohnflaeche: `${data.wohnflaeche} m² Wohnfläche (≈ ${fmt(k.AN)} m² Nutzfläche)`,
+      personen: '',
+      daemmung: data.daemmung.map(d => TXT.daemmung[d]).join(', ') || 'keine Angabe',
+      fenster: TXT.fenster[data.fenster] || data.fenster,
+      heizungsart: TXT.heizungsart[data.heizungsart] || data.heizungsart,
+      heizungsalter: data.heizungsalter || 'unbekannt',
+      vorhaben: TXT.vorhaben[data.vorhaben] || data.vorhaben,
+      zeithorizont: TXT.zeithorizont[data.zeithorizont] || data.zeithorizont,
+      einschaetzung: e.label,
+      hinweise: e.hinweise.map(h => `- ${h}`).join('\n'),
+      verbrauch: data.verbrauchKwh ? `${fmt(data.verbrauchKwh)} kWh/Jahr` : 'keine Angabe (geschätzt)',
+      energieklasse: k.klasse,
+      spezifischerVerbrauch: `${fmt(k.specific)} kWh/(m²·a)${k.geschaetzt ? ' (geschätzt anhand Baujahresklasse und Angaben zur Dämmung)' : ''}${k.strom ? ' – Strom' : ''}`,
+      co2Jahr: `${fmt(k.co2)} kg/Jahr`,
+      kostenJahr: `${fmt(k.kosten)} €/Jahr`,
+      co2Ersparnis: `${fmt(k.co2Ersparnis)} kg/Jahr (Szenario: ${k.szenario})`,
+      kostenErsparnis: `${fmt(k.ersparnis)} €/Jahr (Szenario: ${k.szenario})`,
+      // neue Variablen
+      anrede: data.anrede === 'keine' ? '' : data.anrede,
+      vorname: data.vorname, nachname: data.nachname, anrede_brief: anredeBrief,
+      reply_to: data.email,
+      betreff: `Erstcheck: ${name}, ${ort || data.plz} – ${TXT.vorhaben[data.vorhaben] || 'Anfrage'}`,
+      ort,
+      daemmung_text: data.daemmung.map(d => TXT.daemmung[d]).join(', ') || 'keine Angabe',
+      fenster_text: TXT.fenster[data.fenster] || data.fenster,
+      heizungsart_text: TXT.heizungsart[data.heizungsart] || data.heizungsart,
+      vorhaben_text: TXT.vorhaben[data.vorhaben] || data.vorhaben,
+      zeithorizont_text: TXT.zeithorizont[data.zeithorizont] || data.zeithorizont,
+      verbrauch_eingabe: data.verbrauchRoh ? `${data.verbrauchRoh} ${TXT.einheit[data.verbrauchEinheit]}` : 'keine Angabe',
+      nachricht: data.nachricht || '–',
+      kesselhinweis: kesselHinweis(data) || '–'
+    };
+    emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params)
+      .then(() => { statusEl().innerHTML = '<p class="status-ok">✓ Ihre Anfrage wurde erfolgreich übermittelt.</p>'; })
+      .catch(err => {
+        console.error('EmailJS Fehler:', err);
+        statusEl().innerHTML = `<p class="status-err">Die Übermittlung hat leider nicht geklappt. Bitte rufen Sie uns an oder schreiben Sie an <a href="${fallbackMail}">info@ing-kaufmann.de</a>.</p>`;
+      });
   }
 
   function submitForm() {
-    const daemmungChecked = Array.from(document.querySelectorAll('input[name=daemmung]:checked')).map(el => el.value);
-    const vorhabenChecked = document.querySelector('input[name=vorhaben]:checked');
+    if (abgeschickt) return;
+    abgeschickt = true;
+    btnNext.disabled = true;
 
+    const val = id => document.getElementById(id).value.trim();
+    const verbrauchRoh = val('verbrauch') ? parseFloat(val('verbrauch').replace(',', '.')) : null;
+    const verbrauchEinheit = val('verbrauchEinheit') || 'kwh';
     const data = {
-      name: document.getElementById('name').value,
-      email: document.getElementById('email').value,
-      phone: document.getElementById('phone').value,
-      strasse: document.getElementById('strasse').value,
-      plz: document.getElementById('plz').value,
-      gebaeudetyp: document.getElementById('gebaeudetyp').value,
-      wohneinheiten: document.getElementById('wohneinheiten').value,
-      baujahr: parseInt(document.getElementById('baujahr').value, 10),
-      wohnflaeche: document.getElementById('wohnflaeche').value,
-      personen: document.getElementById('personen').value,
-      daemmung: daemmungChecked,
-      fenster: document.getElementById('fenster').value,
-      heizungsart: document.getElementById('heizungsart').value,
-      heizungsalter: document.getElementById('heizungsalter').value ? parseInt(document.getElementById('heizungsalter').value, 10) : null,
-      verbrauch: document.getElementById('verbrauch').value ? parseFloat(document.getElementById('verbrauch').value) : null,
-      vorhaben: vorhabenChecked ? vorhabenChecked.value : '',
-      zeithorizont: document.getElementById('zeithorizont').value
+      anrede: val('anrede'), vorname: val('vorname'), nachname: val('nachname'),
+      email: val('email'), phone: val('phone'), strasse: val('strasse'), plz: val('plz'),
+      gebaeudetyp: val('gebaeudetyp'), wohneinheiten: parseInt(val('wohneinheiten'), 10) || 1,
+      baujahr: parseInt(val('baujahr'), 10), wohnflaeche: parseFloat(val('wohnflaeche')),
+      daemmung: Array.from(document.querySelectorAll('input[name=daemmung]:checked')).map(el => el.value),
+      fenster: val('fenster'), heizungsart: val('heizungsart'),
+      heizungsalter: val('heizungsalter') ? parseInt(val('heizungsalter'), 10) : null,
+      verbrauchRoh, verbrauchEinheit,
+      verbrauchKwh: verbrauchRoh && verbrauchRoh > 0 ? verbrauchRoh * (KWH_JE_EINHEIT[verbrauchEinheit] || 1) : null,
+      vorhaben: (document.querySelector('input[name=vorhaben]:checked') || {}).value || '',
+      zeithorizont: val('zeithorizont'), nachricht: val('nachricht')
     };
+    const istBot = val('website') !== '';
 
-    const einschaetzung = berechneEinschaetzung(data);
-
-    // Zusatzkennzahlen berechnen
-    const bm = getBenchmark(data.baujahr);
-    const specific = data.verbrauch
-      ? (data.verbrauch / data.wohnflaeche)
-      : ((bm.min + bm.max) / 2);
-    const verbrauchGeschaetzt = !data.verbrauch;
-    const klasse = ermittleEnergieklasse(specific);
-
-    const co2Faktor = CO2_FAKTOR[data.heizungsart] || CO2_FAKTOR.unbekannt;
-    const preisFaktor = PREIS_FAKTOR[data.heizungsart] || PREIS_FAKTOR.unbekannt;
-    const jahresverbrauchKwh = data.verbrauch || (specific * data.wohnflaeche);
-    const co2Jahr = Math.round(jahresverbrauchKwh * co2Faktor);
-    const kostenJahr = Math.round(jahresverbrauchKwh * preisFaktor);
-
-    // Einsparpotenzial: Zielwert Klasse C (100 kWh/m²a) als Referenz für sanierten Zustand
-    const zielSpecific = Math.min(specific, 100);
-    const ersparnisKwh = Math.max(0, jahresverbrauchKwh - (zielSpecific * data.wohnflaeche));
-    const co2Ersparnis = Math.round(ersparnisKwh * co2Faktor);
-    const kostenErsparnis = Math.round(ersparnisKwh * preisFaktor);
-
-    // E-Mail-Benachrichtigung an Christian via EmailJS (falls konfiguriert)
-    // Enthält dieselben Ergebniswerte, die der Kunde auf der Ergebnisseite sieht.
-    let emailStatusHtml = '';
-    if (window.emailjs && EMAILJS_PUBLIC_KEY !== "DEIN_PUBLIC_KEY") {
-      const templateParams = {
-        name: data.name, email: data.email, phone: data.phone, strasse: data.strasse, plz: data.plz,
-        gebaeudetyp: data.gebaeudetyp, wohneinheiten: data.wohneinheiten, baujahr: data.baujahr, wohnflaeche: data.wohnflaeche,
-        personen: data.personen, daemmung: data.daemmung.join(', ') || 'keine Angabe',
-        fenster: data.fenster, heizungsart: data.heizungsart, heizungsalter: data.heizungsalter || 'unbekannt',
-        vorhaben: data.vorhaben, zeithorizont: data.zeithorizont,
-        einschaetzung: einschaetzung.label,
-        hinweise: einschaetzung.hinweise.map(h => `- ${h}`).join('\n'),
-        verbrauch: data.verbrauch ? `${data.verbrauch} kWh/Jahr` : 'keine Angabe (geschätzt)',
-        energieklasse: klasse,
-        spezifischerVerbrauch: `${specific.toFixed(0)} kWh/(m²·a)${verbrauchGeschaetzt ? ' (geschätzt anhand Baujahresklasse)' : ''}`,
-        co2Jahr: `${co2Jahr.toLocaleString('de-DE')} kg/Jahr`,
-        kostenJahr: `${kostenJahr.toLocaleString('de-DE')} €/Jahr`,
-        co2Ersparnis: `${co2Ersparnis.toLocaleString('de-DE')} kg/Jahr`,
-        kostenErsparnis: `${kostenErsparnis.toLocaleString('de-DE')} €/Jahr`
-      };
-      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
-        .then(() => {
-          const el = document.getElementById('emailDebugStatus');
-          if (el) el.innerHTML = '<p style="color:#00ab84; font-size:0.8rem;">✓ Benachrichtigung erfolgreich versendet.</p>';
-        })
-        .catch(err => {
-          console.error('EmailJS Fehler:', err);
-          const el = document.getElementById('emailDebugStatus');
-          if (el) el.innerHTML = `<p style="color:#E07A5F; font-size:0.8rem;">⚠ E-Mail-Versand fehlgeschlagen: ${(err && err.text) ? err.text : JSON.stringify(err)}</p>`;
-        });
-    } else {
-      emailStatusHtml = '<p style="color:#E07A5F; font-size:0.8rem;">⚠ EmailJS nicht konfiguriert.</p>';
-    }
+    const e = berechneEinschaetzung(data);
+    const k = berechneKennzahlen(data);
 
     const icons = {
       cloud: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><path d="M12 12v6M9 15l3 3 3-3"/></svg>',
@@ -673,85 +816,42 @@
       units: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18"/><path d="M9 8h1M14 8h1M9 12h1M14 12h1M9 16h1M14 16h1"/></svg>'
     };
 
-    const gebaeudetypLabel = { EFH: 'Einfamilienhaus', ZFH: 'Zweifamilienhaus', RH: 'Reihenhaus', MFH: 'Mehrfamilienhaus' }[data.gebaeudetyp] || data.gebaeudetyp;
-
-    // Ergebnis anzeigen
     form.style.display = 'none';
     document.getElementById('progress').style.display = 'none';
     resultDiv.style.display = 'block';
     resultDiv.innerHTML = `
       <h2 style="margin-top:0;">Ihr Gebäude</h2>
       <div class="profile-grid">
-        <div class="profile-card">
-          <div class="stat-icon">${icons.house}</div>
-          <div class="stat-label">Gebäudetyp</div>
-          <div class="stat-value-sm">${gebaeudetypLabel}</div>
-        </div>
-        <div class="profile-card">
-          <div class="stat-icon">${icons.area}</div>
-          <div class="stat-label">Gebäudenutzfläche</div>
-          <div class="stat-value-sm">${data.wohnflaeche} m²</div>
-        </div>
-        <div class="profile-card">
-          <div class="stat-icon">${icons.crane}</div>
-          <div class="stat-label">Baujahr</div>
-          <div class="stat-value-sm">${data.baujahr}</div>
-        </div>
-        <div class="profile-card">
-          <div class="stat-icon">${icons.units}</div>
-          <div class="stat-label">Wohneinheiten</div>
-          <div class="stat-value-sm">${data.wohneinheiten || 1}</div>
-        </div>
+        <div class="profile-card"><div class="stat-icon">${icons.house}</div><div class="stat-label">Gebäudetyp</div><div class="stat-value-sm">${TXT.gebaeudetyp[data.gebaeudetyp] || data.gebaeudetyp}</div></div>
+        <div class="profile-card"><div class="stat-icon">${icons.area}</div><div class="stat-label">Wohnfläche</div><div class="stat-value-sm">${fmt(data.wohnflaeche)} m²</div></div>
+        <div class="profile-card"><div class="stat-icon">${icons.crane}</div><div class="stat-label">Baujahr</div><div class="stat-value-sm">${data.baujahr}</div></div>
+        <div class="profile-card"><div class="stat-icon">${icons.units}</div><div class="stat-label">Wohneinheiten</div><div class="stat-value-sm">${data.wohneinheiten}</div></div>
       </div>
 
-      ${buildEnergyScaleHtml(specific.toFixed(0), klasse)}
-      ${verbrauchGeschaetzt ? '<p class="disclaimer" style="margin-top:-1rem; margin-bottom:1.25rem;">Ohne Angabe Ihres tatsächlichen Verbrauchs geschätzt anhand der Baujahresklasse.</p>' : ''}
+      ${buildEnergyScaleHtml(fmt(k.specific), k.klasse, k.strom)}
+      ${k.geschaetzt ? '<p class="disclaimer" style="margin-top:-1rem; margin-bottom:1.25rem;">Ohne Angabe Ihres tatsächlichen Verbrauchs geschätzt anhand der Baujahresklasse und Ihrer Angaben zu Dämmung und Fenstern.</p>' : ''}
 
       <h2>Ihre Kennzahlen</h2>
       <div class="stat-grid">
-        <div class="stat-card">
-          <div class="stat-icon">${icons.cloud}</div>
-          <div class="stat-label">CO₂-Emission</div>
-          <div class="stat-value">${co2Jahr.toLocaleString('de-DE')}</div>
-          <div class="stat-unit">kg/Jahr</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">${icons.coin}</div>
-          <div class="stat-label">Heizkosten (geschätzt)</div>
-          <div class="stat-value">${kostenJahr.toLocaleString('de-DE')} €</div>
-          <div class="stat-unit">/Jahr</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">${icons.cloud}</div>
-          <div class="stat-label">Potenzielle CO₂-Reduktion</div>
-          <div class="stat-value">${co2Ersparnis.toLocaleString('de-DE')}</div>
-          <div class="stat-unit">kg/Jahr</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon">${icons.coin}</div>
-          <div class="stat-label">Prognostizierte Einsparung</div>
-          <div class="stat-value">${kostenErsparnis.toLocaleString('de-DE')} €</div>
-          <div class="stat-unit">/Jahr</div>
-        </div>
+        <div class="stat-card"><div class="stat-icon">${icons.cloud}</div><div class="stat-label">CO₂-Emission</div><div class="stat-value">${fmt(k.co2)}</div><div class="stat-unit">kg/Jahr</div></div>
+        <div class="stat-card"><div class="stat-icon">${icons.coin}</div><div class="stat-label">Heizkosten (geschätzt)</div><div class="stat-value">${fmt(k.kosten)} €</div><div class="stat-unit">/Jahr</div></div>
+        <div class="stat-card"><div class="stat-icon">${icons.cloud}</div><div class="stat-label">Potenzielle CO₂-Reduktion</div><div class="stat-value">${fmt(k.co2Ersparnis)}</div><div class="stat-unit">kg/Jahr</div></div>
+        <div class="stat-card"><div class="stat-icon">${icons.coin}</div><div class="stat-label">Mögliche Einsparung</div><div class="stat-value">${fmt(k.ersparnis)} €</div><div class="stat-unit">/Jahr</div></div>
       </div>
+      <p class="disclaimer" style="margin-top:-0.5rem; margin-bottom:1.25rem;">Einsparung im Szenario „${k.szenario}“ gegenüber heute, bei gleichbleibenden Energiepreisen.</p>
 
       <div class="card">
-        <div class="ampel">
-          <div class="ampel-dot ${einschaetzung.stufe}"></div>
-          <div class="ampel-label">${einschaetzung.label}</div>
-        </div>
-        <ul class="result-list">
-          ${einschaetzung.hinweise.map(h => `<li>${h}</li>`).join('')}
-        </ul>
-        <p class="disclaimer">Alle Kennzahlen sind überschlägige Richtwerte auf Basis Ihrer Angaben und der Baujahresklasse – kein rechnerischer Nachweis nach GEG und kein Angebot. Energiepreise und CO₂-Faktoren sind pauschale Orientierungswerte.</p>
+        <div class="ampel"><div class="ampel-dot ${e.stufe}"></div><div class="ampel-label">${e.label}</div></div>
+        <ul class="result-list">${e.hinweise.map(h => `<li>${h}</li>`).join('')}</ul>
+        <p class="disclaimer">Alle Kennzahlen sind überschlägige Richtwerte auf Basis Ihrer Angaben und der Baujahresklasse – kein rechnerischer Nachweis, kein Energieausweis und kein Angebot. Energiepreise, Jahresarbeitszahl der Wärmepumpe (${String(JAZ_WP).replace('.', ',')}) und CO₂-Faktoren sind pauschale Orientierungswerte.</p>
       </div>
 
-      <div class="cta-box">
-        <h3 style="margin-top:0;">Wie geht es jetzt weiter?</h3>
-        <p>Diese Einschätzung ersetzt keine Vor-Ort-Analyse. Ihre Anfrage wurde automatisch an Ingenieurbüro Kaufmann übermittelt – wir melden uns zeitnah bei Ihnen für ein unverbindliches Erstgespräch.</p>
-        <div id="emailDebugStatus">${emailStatusHtml}</div>
-      </div>
+      ${naechsterSchritt(data)}
     `;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (istBot) { document.getElementById('emailStatus').innerHTML = ''; return; }
+    sendeAnfrage(data, e, k);
   }
 </script>
 
